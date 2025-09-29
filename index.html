@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Katalog</title>
+  <style>
+    body {
+  margin: 0;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  background: url("https://files.catbox.moe/kyuuur.jpeg") no-repeat center center fixed;
+  background-size: cover;
+  color: var(--text);
+}
+    /* Halaman Awal */
+    .home {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: url("https://files.catbox.moe/y4iybp.jpeg") no-repeat center center fixed;
+  background-size: cover;
+      text-align: center;
+    }
+
+    .home h1 {
+      font-size: 42px;
+      margin-bottom: 20px;
+    }
+
+    .home p {
+      font-size: 18px;
+      margin-bottom: 40px;
+    }
+
+    .home .btn {
+  margin: 10px;
+  padding: 15px 40px;
+  border: none;
+  border-radius: 50px;
+  font-size: 18px;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(0,0,0,0.3);
+  backdrop-filter: blur(5px);
+  transition: 0.3s;
+}
+
+.home .btn:hover {  
+  background: rgba(0,0,0,0.6);
+  transform: translateY(-2px);
+  transition: transform 0.2s ease, background 0.3s ease;
+}
+
+/* Tombol efek klik */
+.home .btn:active,
+.btn-buy:active,
+.back-btn:active {
+  transform: scale(0.95);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+/* Halaman Katalog */  
+.catalog-page {  
+  display: none;  
+  padding: 5px 30px;  
+}  
+
+.header {  
+  display: flex;  
+  justify-content: flex-start;  
+  align-items: center;  
+  margin-bottom: 30px;  
+  gap: 15px;  
+}  
+
+.header-left {  
+  display: flex;  
+  align-items: center;  
+  gap: 15px;  
+}  
+
+.header h2 {  
+  font-size: 28px;  
+}  
+
+.sort-select {  
+  padding: 10px 15px;  
+  border-radius: 30px;  
+  border: 1px solid #ccc;  
+  font-size: 14px;  
+  outline: none;  
+  transition: 0.3s;  
+}  
+
+.sort-select:focus {  
+  border-color: #b8860b;  
+  box-shadow: 0 0 8px rgba(184,134,11,0.3);  
+}  
+
+.back-btn {  
+  padding: 10px 20px;  
+  border: none;  
+  border-radius: 30px;  
+  background: #d4af37;  
+  color: #fff;  
+  font-weight: bold;  
+  cursor: pointer;  
+  transition: 0.3s;  
+}  
+
+.back-btn:hover {  
+  background: #b8860b;
+  transform: translateY(-2px);
+  transition: transform 0.2s ease, background 0.3s ease;
+}  
+
+.catalog {  
+  display: grid;  
+  grid-template-columns: repeat(5, 1fr);  
+  gap: 20px;  
+}  
+
+
+.card {  
+  background: url("https://files.catbox.moe/prh6ki.jpeg") no-repeat center center;  
+  display: flex;             /* membuat card menjadi flex container */
+  flex-direction: column;    /* susunan anak (gambar + content) vertikal */
+  justify-content: flex-start; /* konten mulai dari atas */
+  border-radius: 10px;  
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);  
+  overflow: hidden;  
+  transition: transform 0.3s ease, box-shadow 0.3s ease;  
+  margin: 10px; /* ✅ jarak antar produk */
+  max-height: 300px; /* batasi tinggi maksimum */
+}
+
+.card:hover {  
+  transform: translateY(-8px);  
+  box-shadow: 0 12px 25px rgba(0,0,0,0.12);  
+}  
+
+.card img {  
+  width: calc(100% - 20px);
+  height: 150px;
+  object-fit: cover;
+  margin: 6px auto 3px auto; /* atas 10px, bawah 5px → jarak ke teks lebih dekat */
+  border-radius: 5px;
+}
+
+.card-content {
+  padding: 10px 5px; /* padding di dalam card-content */
+  text-align: center;
+}
+
+.card-content h6 {  
+  font-size: 18px;  
+  margin-bottom: 10px;  
+}  
+
+.card-content p {  
+  font-size: 7px;  
+  color: #666;  
+  margin-bottom: 5px;  
+}  
+
+.price {  
+  font-size: 15px;  
+  font-weight: bold;  
+  color: #ffff;  
+  margin-bottom: 9px;  
+}  
+
+.btn-buy {  
+  display: inline-block;  
+  padding: 5px 10px;  
+  border-radius: 30px;  
+  background: linear-gradient(135deg, #000000, #cccccc);  
+  color: #fff;  
+  text-decoration: none;  
+  font-weight: bold;  
+  transition: 0.3s;  
+  cursor: pointer;  
+}  
+
+.btn-buy:hover {  
+  background: linear-gradient(135deg, #b8860b, #8b6914);
+  transform: translateY(-2px);
+  transition: transform 0.2s ease, background 0.3s ease;
+}  
+
+/* Sembunyikan produk saat filter tidak cocok */  
+.hidden {  
+  display: none !important;  
+}  
+
+/* Order Page */  
+.order-page {  
+  display: none;  
+  background: #fff;  
+  border-radius: 10px;  
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);  
+  max-width: 400px;  
+  margin: 50px auto;  
+  padding: 30px;  
+  text-align: center;  
+}
+
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    @media (max-width: 1280px) {
+      .catalog {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    @media (max-width: 1024px) {
+      .catalog {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 768px) {
+      .catalog {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .allert {margin-top:18px;display:flex;gap:12px;}
+    .popup {
+      position:fixed;top:0;left:0;width:100%;height:100%;
+      background:#0f172a;opacity:0.95;color:white;display:flex;
+      flex-direction:column;justify-content:center;align-items:center;
+      z-index:9999;text-align:center;padding:20px;
+    }
+    // Semua tombol
+document.querySelectorAll(".btn, .btn-buy, .back-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    button.classList.add("btn-active");
+    setTimeout(() => {
+      button.classList.remove("btn-active");
+    }, 300); // durasi animasi sesuai 0.3s
+  });
+});
+/* Efek transisi halaman */
+.page {
+  opacity: 0;
+  transform: translateX(50px); /* mulai agak geser */
+  transition: all 1s ease; /* 1 detik */
+}
+
+.page.show {
+  opacity: 1;
+  transform: translateX(0); /* balik normal */
+}
+
+.page.fade {
+  opacity: 0;
+  transform: translateX(-50px); /* geser ke kiri pas keluar */
+}
+/* Animasi scale untuk order page */
+#orderPage {
+  transform: scale(0.8);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+#orderPage.show {
+  transform: scale(1);
+  opacity: 1;
+}
+  </style>
+    <style>
+/* Animasi fade */
+.fade {
+  opacity: 0;
+  transition: opacity 10s ease; /* 0.5 detik */
+}
+
+.show {
+  opacity: 1;
+}
+/* Overlay background untuk zoom */
+#zoomOverlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.8);
+  display: none; /* default tersembunyi */
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+#zoomOverlay img {
+  max-width: 90%;
+  max-height: 90%;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  transition: transform 0.3s ease;
+  cursor: zoom-out;
+}
+#whatsappBtn {
+  position: fixed;
+  bottom: 120px; /* dinaikkan dari bawah */
+  right: 20px;
+  width: 80px;   /* diperbesar */
+  height: 80px;  /* diperbesar */
+  z-index: 999;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+#whatsappBtn img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+}
+
+#whatsappBtn:hover {
+  transform: scale(1.2); /* membesar saat hover */
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+#catalogTitleImg {
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+    /* Halaman Cek Khodam */
+    .cekkhodam-page {
+      display: none;
+      text-align: center;
+      padding: 40px;
+      color: white;
+    }
+
+    .cekkhodam-page input {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      width: 70%;
+      margin: 15px auto;
+      display: block;
+    }
+
+    #hasilKhodam {
+      margin-top: 25px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+.izinkan-btn {
+  padding: 10px 25px;
+  border-radius: 50px;
+  border: none;
+  font-size: 18px;
+  color: white;
+  background: #1abc9c;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.izinkan-btn:hover {
+  background: #16a085;
+  transform: translateY(-2px);
+}
+</style>
+</head>
+<body>
+
+  <!-- Halaman Awal -->
+  <div class="popup" id="popup">
+    <h2 class="selamat">🎵 Selamat Datang</h2>
+    <p>Izinkan memutar musik di website ini?</p>
+    <div class="allert">
+      <button class="izinkan-btn" onclick="playMusic()">Izinkan</button>
+    </div>
+  </div>
+
+  <audio id="bgm" loop>
+    <source src="https://files.catbox.moe/3gsfnm.mp3" type="audio/mpeg">
+  </audio>
+  
+<div class="home" id="homePage">
+  <h1>Selamat Datang!</h1>
+  <p>®Inuu Digital Marketplace</p>
+  <!-- Tombol menuju katalog -->
+  <button class="btn" onclick="openCatalog('mewah')">Produk Kami 🧺</button>
+  <button class="btn" onclick="openCekKhodam()">🔮 Cek Khodam</button>
+  </div>
+
+<!-- Breadcrumb -->
+<div id="breadcrumb" style="margin-bottom:15px; font-size:14px; color:#555;">
+  Home
+</div>
+  <!-- Halaman Katalog -->
+    <div class="cekkhodam-page" id="cekkhodamPage">
+    <h2>🔮 Cek Khodam Anda</h2>
+    <p>Masukkan nama kamu lalu klik tombol untuk melihat khodam yang mendampingi ✨</p>
+    <input type="text" id="namaInput" placeholder="Masukkan Nama">
+    <button class="izinkan-btn" onclick="cekKhodam()">Cek Khodam</button>
+    <div id="hasilKhodam"></div>
+    <br>
+    <button class="back-btn" onclick="goHomeFromKhodam()">← Kembali</button>
+  </div>
+  
+  <div class="catalog-page" id="catalogPage">
+    <div class="header">
+      <div class="header-left">
+        <h6 id="catalogTitle">
+  <img id="catalogTitleImg" src="https://files.catbox.moe/hol6o6.jpg" alt="Produk Terkini" 
+       style="max-height:80px; border: 3px solid #b8860b; border-radius:10px; padding:5px;">
+</h2>
+        <select id="sortSelect" class="sort-select">
+          <option value="default">Urutkan</option>
+          <option value="asc">Harga: Termurah → Termahal</option>
+          <option value="desc">Harga: Termahal → Termurah</option>
+        </select>
+        <button class="back-btn" onclick="goHome()">← Kembali</button>
+      </div>
+    </div>
+
+    <div class="catalog" id="catalog">
+      <!-- Contoh Produk -->
+<div class="card mewah" data-price="12000000">
+<img src="https://files.catbox.moe/hol6o6.jpg" alt="Produk 4">
+<div class="card-content"><h6>gatau</h6><p>gada</p><div class="price">Rp 12.000.000</div><a class="btn-buy">Beli Sekarang</a></div>
+</div>
+<div class="card mewah" data-price="12000000">
+<img src="https://files.catbox.moe/hol6o6.jpg" alt="Produk 4">
+<div class="card-content"><h6>gatau</h6><p>gada</p><div class="price">Rp 12.000.000</div><a class="btn-buy">Beli Sekarang</a></div>
+</div>
+<div class="card mewah" data-price="12000000">
+<img src="https://files.catbox.moe/hol6o6.jpg" alt="Produk 4">
+<div class="card-content"><h6>gatau</h6><p>gada</p><div class="price">Rp 12.000.000</div><a class="btn-buy">Beli Sekarang</a></div>
+</div>
+<div class="card mewah" data-price="12000000">
+<img src="https://files.catbox.moe/hol6o6.jpg" alt="Produk 4">
+<div class="card-content"><h6>gatau</h6><p>gada</p><div class="price">Rp 12.000.000</div><a class="btn-buy">Beli Sekarang</a></div>
+</div>
+<div class="card mewah" data-price="12000000">
+<img src="https://files.catbox.moe/hol6o6.jpg" alt="Produk 4">
+<div class="card-content"><h6>gatau</h6><p>gada</p><div class="price">Rp 12.000.000</div><a class="btn-buy">Beli Sekarang</a></div>
+</div>
+<div class="card mewah" data-price="12000000">
+<img src="https://files.catbox.moe/hol6o6.jpg" alt="Produk 4">
+<div class="card-content"><h6>gatau</h6><p>gada</p><div class="price">Rp 12.000.000</div><a class="btn-buy">Beli Sekarang</a></div>
+</div>
+<div class="card mewah" data-price="12000000">
+<img src="https://files.catbox.moe/hol6o6.jpg" alt="Produk 4">
+<div class="card-content"><h6>gatau</h6><p>gada</p><div class="price">Rp 12.000.000</div><a class="btn-buy">Beli Sekarang</a></div>
+</div>
+      <!-- Tambahkan produk lain sesuai contoh sebelumnya -->
+    </div>
+  </div>
+
+  <!-- Halaman Order -->
+<!-- Halaman Order -->
+<!-- Halaman Order -->
+<div class="order-page" id="orderPage">
+  <h2>Form Order</h2>
+  <div id="orderDetails" style="margin:20px 0; font-size:16px;"></div>
+
+  <!-- Input Nama Pembeli -->
+  <input type="text" id="buyerName" placeholder="Nama Anda" style="padding:10px; width:80%; margin-bottom:15px; border-radius:5px; border:1px solid #ccc;">
+
+  <!-- Pilih Metode Pembayaran -->
+  <select id="paymentMethod" style="padding:10px; width:85%; margin-bottom:15px; border-radius:5px; border:1px solid #ccc;">
+    <option value="">Pilih Metode Pembayaran</option>
+    <option value="DANA">DANA</option>
+    <option value="QRIS">QRIS</option>
+  </select>
+
+  <!-- Input Jumlah Barang -->
+  <input type="number" id="quantity" min="1" value="1" style="padding:10px; width:60%; margin-bottom:10px; border-radius:5px; border:2px solid #ccc;" placeholder="Jumlah Barang Yang Ingin Dibeli">
+  
+  <!-- QRIS -->
+  <div id="qrisContainer" style="display:none; margin-top:15px; text-align:center;">
+    <p>Scan QRIS untuk pembayaran:</p>
+    <img src="https://files.catbox.moe/hrrmsq.jpg"
+         alt="QRIS" 
+         id="qrisImage"
+         style="max-width:200px; border:1px solid #ccc; border-radius:10px; display:block; margin:10px auto; cursor:pointer;">
+    <small>Klik gambar untuk memperbesar</small>
+  </div>
+
+  <!-- Tombol Konfirmasi -->
+  <button id="confirmBtn" class="btn-buy" style="margin-bottom:20px;">Konfirmasi & Kirim ke WhatsApp</button>
+
+  <!-- Kembali ke katalog -->
+  <br>
+  <button class="back-btn" onclick="backToCatalog()">← Kembali ke Katalog</button>
+</div>
+
+<!-- Modal Zoom Produk & QRIS -->
+<div id="zoomOverlay" onclick="closeZoom()">
+  <img id="zoomImage" src="" alt="Zoom Produk">
+</div>
+
+<div class="footer">
+  <p>© 2025 ɪɴᴜᴜᴛᴢʏᴅᴇᴠ</p>
+</div>
+
+<!-- WhatsApp Floating Button -->
+<a href="#" id="whatsappBtn">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="Chat WhatsApp">
+</a>
+
+<!-- Popup Konfirmasi WhatsApp -->
+<div id="whatsappPopup" style="
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:rgba(0,0,0,0.7);
+    z-index:10000;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+">
+  <div style="
+      background:white;
+      padding:20px 30px;
+      border-radius:15px;
+      max-width:300px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.3);
+  ">
+    <p style="margin-bottom:20px;">Apakah Anda ingin menghubungi admin?</p>
+    <button id="goWA" style="
+        padding:10px 20px;
+        margin-bottom:10px;
+        width:100%;
+        border:none;
+        border-radius:10px;
+        background:#25D366;
+        color:white;
+        font-weight:bold;
+        cursor:pointer;
+    ">Ya, Hubungi Admin</button>
+    <button id="cancelWA" style="
+        padding:10px 20px;
+        width:100%;
+        border:none;
+        border-radius:10px;
+        background:#ccc;
+        font-weight:bold;
+        cursor:pointer;
+    ">Batal</button>
+  </div>
+</div>
+
+  <script>
+    function playMusic(){
+      document.getElementById("bgm").play();
+      document.getElementById("popup").style.display="none";
+    }
+
+    // List khodam random
+    const khodams = [
+      "Macan Putih", "Naga Emas", "Kuntilanak Baik", "Genderuwo Santai",
+      "Harimau Hitam", "Elang Jawa", "Buaya Darat 😆", "Kijang Kencana",
+      "Ular Sanca", "Bebek Angsa", "Monyet Sakti", "Buto Ijo",
+      "Kuda Sembrani", "Lele Terbang", "Pocong Lucu", "Banteng Merah"
+    ];
+
+    // Buka halaman cek khodam
+    function openCekKhodam(){
+      document.getElementById("homePage").style.display = "none";
+      document.getElementById("cekkhodamPage").style.display = "block";
+    }
+
+    // Kembali ke home dari cek khodam
+    function goHomeFromKhodam(){
+      document.getElementById("cekkhodamPage").style.display = "none";
+      document.getElementById("homePage").style.display = "flex";
+    }
+
+    // Fungsi cek khodam
+    function cekKhodam(){
+      const nama = document.getElementById("namaInput").value.trim();
+      if(!nama){
+        alert("Masukkan dulu namanya!");
+        return;
+      }
+      const randomKhodam = khodams[Math.floor(Math.random() * khodams.length)];
+      document.getElementById("hasilKhodam").innerHTML = 
+        `Halo <span style="color:#ffd700;">${nama}</span>, khodam kamu adalah:<br>✨ <span style="font-size:24px; color:#0ff;">${randomKhodam}</span> ✨`;
+    }
+
+  const homePage = document.getElementById("homePage");
+  const catalogPage = document.getElementById("catalogPage");
+  const catalogTitle = document.getElementById("catalogTitle");
+  const sortSelect = document.getElementById("sortSelect");
+  const catalog = document.getElementById("catalog");
+  const cards = Array.from(document.querySelectorAll(".card"));
+  const orderPage = document.getElementById("orderPage");
+  const qrisContainer = document.getElementById("qrisContainer");
+  const qrisImage = document.getElementById("qrisImage");
+
+  // QRIS muncul saat dipilih
+  document.getElementById("paymentMethod").addEventListener("change", function() {
+    if(this.value==="QRIS") qrisContainer.style.display="block";
+    else qrisContainer.style.display="none";
+  });
+
+  // Zoom QRIS
+  qrisImage.onclick = ()=>{
+    document.getElementById("zoomImage").src = qrisImage.src;
+    document.getElementById("zoomOverlay").style.display = "flex";
+  };
+
+  // Zoom Produk
+  cards.forEach(card=>{
+    const img = card.querySelector("img");
+    img.style.cursor = "zoom-in";
+    img.addEventListener("click", ()=>{
+      document.getElementById("zoomImage").src = img.src;
+      document.getElementById("zoomOverlay").style.display = "flex";
+    });
+  });
+
+  function closeZoom(){ document.getElementById("zoomOverlay").style.display="none"; }
+
+  // Animasi halaman
+  function openCatalog(type){
+    homePage.classList.remove("show");
+    setTimeout(()=>{
+      homePage.style.display="none";
+      catalogPage.style.display="block";
+      catalogPage.classList.add("show");
+    },200);
+
+    const catalogTitleImg = document.getElementById("catalogTitleImg");
+if(type === "mewah"){
+    catalogTitleImg.src = "https://files.catbox.moe/hol6o6.jpg";
+} else {
+    catalogTitleImg.src = "https://files.catbox.moe/hol6o6.jpg";
+}
+    cards.forEach(card=>{
+      if(card.classList.contains(type)) card.classList.remove("hidden");
+      else card.classList.add("hidden");
+    });
+  }
+
+  function goHome(){
+    catalogPage.classList.remove("show");
+    setTimeout(()=>{
+      catalogPage.style.display="none";
+      homePage.style.display="flex";
+      homePage.classList.add("show");
+    },200);
+
+    sortSelect.value="default";
+    cards.forEach(card=>card.classList.remove("hidden"));
+  }
+
+  function backToCatalog(){
+    orderPage.classList.remove("show");
+    setTimeout(()=>{
+      orderPage.style.display="none";
+      catalogPage.style.display="block";
+      catalogPage.classList.add("show");
+    },200);
+  }
+
+  // Tombol Beli Sekarang → Order
+  document.querySelectorAll(".btn-buy").forEach(btn=>{
+    btn.addEventListener("click", e=>{
+      e.preventDefault();
+      openOrder(btn);
+    });
+  });
+
+  function openOrder(btn){
+    const card = btn.closest(".card");
+    const title = card.querySelector("h6").textContent;
+    const price = card.querySelector(".price").textContent;
+    const image = card.querySelector("img").src;
+    const description = card.querySelector("p").textContent;
+
+    catalogPage.classList.remove("show");
+    setTimeout(()=>{
+      catalogPage.style.display="none";
+      orderPage.style.display="block";
+      orderPage.classList.add("show");
+    },200);
+
+    document.getElementById("orderDetails").innerHTML = `
+      <img src="${image}" alt="${title}" style="max-width:150px; border-radius:10px; margin-bottom:10px; cursor:zoom-in;">
+      <p><strong>Produk:</strong> ${title}</p>
+      <p><strong>Harga:</strong> ${price}</p>
+      <p><strong>Deskripsi:</strong> ${description}</p>
+    `;
+
+    // Zoom gambar di form order
+    const orderImage = document.querySelector("#orderDetails img");
+    orderImage.onclick = ()=>{
+      document.getElementById("zoomImage").src = orderImage.src;
+      document.getElementById("zoomOverlay").style.display = "flex";
+    };
+
+    const phone = "+6283160556330";
+    document.getElementById("confirmBtn").onclick = ()=>{
+      const buyerName = document.getElementById("buyerName").value.trim();
+      const paymentMethod = document.getElementById("paymentMethod").value;
+      const quantity = document.getElementById("quantity").value;
+
+      if(!buyerName || !paymentMethod || !quantity){
+        alert("Silakan isi semua data: Nama, Metode Pembayaran, dan Jumlah Barang");
+        return;
+      }
+
+      const message = encodeURIComponent(`Halo, saya ${buyerName} ingin memesan ${quantity} buah produk: ${title}, harga ${price}. Metode pembayaran: ${paymentMethod}`);
+      window.open(`https://wa.me/${phone}?text=${message}`,"_blank");
+    };
+  }
+
+  // Sorting
+  sortSelect.addEventListener("change", ()=>{
+    let visibleCards = cards.filter(card => !card.classList.contains("hidden"));
+    const option = sortSelect.value;
+    if(option==="asc") visibleCards.sort((a,b)=>a.dataset.price - b.dataset.price);
+    if(option==="desc") visibleCards.sort((a,b)=>b.dataset.price - a.dataset.price);
+    visibleCards.forEach(card=>catalog.appendChild(card));
+  });
+
+  // WhatsApp Floating Button
+  const whatsappBtn = document.getElementById("whatsappBtn");
+  const whatsappPopup = document.getElementById("whatsappPopup");
+  const goWA = document.getElementById("goWA");
+  const cancelWA = document.getElementById("cancelWA");
+
+  whatsappBtn.addEventListener("click", function(e){
+    e.preventDefault();
+    whatsappPopup.style.display = "flex"; // tampilkan popup
+  });
+
+  cancelWA.addEventListener("click", function(){
+    whatsappPopup.style.display = "none"; // tutup popup
+  });
+
+  goWA.addEventListener("click", function(){
+    const phone = "6283160556330"; // nomor admin
+    window.open(`https://wa.me/${phone}`, "_blank"); // buka WA
+    whatsappPopup.style.display = "none"; // tutup popup
+  });
+</script>
+
+<style>
+#whatsappBtn {
+  position: fixed;
+  bottom: 120px;
+  right: 20px;
+  width: 80px;
+  height: 80px;
+  z-index: 999;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+#whatsappBtn img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+}
+
+#whatsappBtn:hover {
+  transform: scale(1.2);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+</style>
+</script>
+</body>
+</html>
